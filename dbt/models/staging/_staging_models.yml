@@ -1,0 +1,65 @@
+version: 2
+
+models:
+  - name: staging
+    description: >
+      Подготовленные данные после проверок ЛР № 3: строки без critical-нарушений
+      (R1_UNIQUE_KEY, R2_CNT_NOT_NULL, R3_HR_RANGE, R5_CASUAL_REGISTERED_CNT).
+      Нарушения R4_WEATHERSIT_RANGE (warning) остаются в staging с quality_flag = 1.
+    columns:
+      - name: dteday
+        description: "Дата наблюдения."
+        data_tests:
+          - not_null
+      - name: hr
+        description: "Час суток 0..23."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]
+      - name: cnt
+        description: "Общее число аренд; обязательное поле."
+        data_tests:
+          - not_null
+      - name: weathersit
+        description: "Тип погоды 1..4; для R4 допустим флаг."
+        data_tests:
+          - not_null
+      - name: casual
+        description: "Аренды casual-пользователей."
+        data_tests:
+          - not_null
+      - name: registered
+        description: "Аренды зарегистрированных пользователей."
+        data_tests:
+          - not_null
+      - name: quality_status
+        description: "clean или flagged (только warning R4)."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["clean", "flagged"]
+      - name: quality_flag
+        description: "0 — чистая строка, 1 — есть warning-флаг."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+
+  - name: quarantine
+    description: >
+      Карантин ЛР № 3: строки с critical-нарушениями (R1, R2, R3, R5)
+      с перечнем quality_rule_ids и quarantine_reason. Может быть пустым.
+    columns:
+      - name: quality_rule_ids
+        description: "Все сработавшие правила строки (critical и warning)."
+      - name: quarantine_reason
+        description: "Причины попадания строки в карантин."
+
+  - name: stg_hour_typed
+    description: "Эфемерная модель: типизированные строки raw-hour_csv с _row_id для проверок качества."
+  - name: stg_hour_checks
+    description: "Эфемерная модель: флаги R1..R5 и агрегированные rule_ids/reasons по строке."

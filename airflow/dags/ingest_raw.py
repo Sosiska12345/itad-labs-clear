@@ -20,9 +20,12 @@ with DAG(
     dag_id="ingest_raw",
     description="ЛР № 2: Загрузка локального снимка в raw-слой",
     start_date=datetime(2026, 9, 16),
-    end_date=datetime(2026, 12, 31), 
+    # Снимок hour.csv фиксирован логической датой 2026-09-16.
+    end_date=datetime(2026, 9, 16, 23, 59, 59),
     schedule="@daily",
-    catchup=False,
+    # Ограниченный период и catchup=True дают ровно один плановый запуск
+    # на логическую дату снимка — 2026-09-16.
+    catchup=True,
     tags=["raw"],
 ) as dag:
 

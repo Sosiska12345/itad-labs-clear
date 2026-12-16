@@ -1,0 +1,118 @@
+version: 2
+
+models:
+  - name: hourly_rentals
+    description: >
+      Витрина ЛР № 4: одна строка — один час наблюдения Capital Bikeshare.
+      Бизнес-ключ dteday + hr; фильтрация строк staging не выполняется.
+    columns:
+      - name: observed_at
+        description: "Метка времени наблюдения (dteday + hr)."
+        data_tests:
+          - not_null
+          - unique
+      - name: dteday
+        description: "Дата наблюдения."
+        data_tests:
+          - not_null
+      - name: hr
+        description: "Час суток 0..23."
+        data_tests:
+          - not_null
+      - name: weathersit
+        description: "Тип погоды 1..4."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4]
+      - name: day_type
+        description: "Рабочий день или выходной/праздник."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["Рабочий день", "Выходной или праздник"]
+      - name: cnt
+        description: "Общее число аренд за час."
+        data_tests:
+          - not_null
+
+  - name: metrics_by_weather
+    description: >
+      Показатели ЛР № 5 по типам погоды: число часов, сумма и среднее аренд,
+      средняя доля registered, доли часов/аренд и ранг по средним арендам.
+    columns:
+      - name: weathersit
+        description: "Тип погоды 1..4."
+        data_tests:
+          - not_null
+          - unique
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4]
+      - name: hours_cnt
+        description: "Число часов в группе."
+        data_tests:
+          - not_null
+      - name: total_rentals
+        description: "Сумма аренд в группе."
+        data_tests:
+          - not_null
+      - name: avg_cnt_per_hour
+        description: "Среднее число аренд на час в группе."
+        data_tests:
+          - not_null
+      - name: rentals_share_pct
+        description: "Доля аренд группы, %."
+        data_tests:
+          - not_null
+      - name: hours_share_pct
+        description: "Доля часов группы, %."
+        data_tests:
+          - not_null
+
+  - name: metrics_by_weather_daytype
+    description: >
+      Показатели ЛР № 5 по типу погоды внутри типа дня (рабочий/выходной),
+      включая ранг средних аренд внутри типа дня.
+    columns:
+      - name: weathersit
+        description: "Тип погоды 1..4."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4]
+      - name: day_type
+        description: "Тип дня."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["Рабочий день", "Выходной или праздник"]
+      - name: hours_cnt
+        description: "Число часов в группе."
+        data_tests:
+          - not_null
+      - name: avg_cnt_per_hour
+        description: "Среднее число аренд на час."
+        data_tests:
+          - not_null
+
+  - name: hourly_values
+    description: >
+      Показатели ЛР № 5/7 на уровне часа: дата/час/погода/тип дня, погодные
+      признаки, casual/registered/cnt и доля registered.
+    columns:
+      - name: observed_at
+        description: "Метка времени наблюдения."
+        data_tests:
+          - not_null
+          - unique
+      - name: cnt
+        description: "Общее число аренд за час."
+        data_tests:
+          - not_null
+      - name: registered_share_pct
+        description: "Доля зарегистрированных пользователей, %."

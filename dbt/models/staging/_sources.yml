@@ -1,0 +1,53 @@
+version: 2
+
+sources:
+  - name: raw
+    description: >
+      Сырой слой проекта в SeaweedFS. Исходный CSV загружается DAG ingest_raw
+      в ключ <dataset_slug>/ingested_on=<логическая дата>/<source_filename>.
+    database: raw
+    schema: main
+    tables:
+      - name: hour_csv
+        description: >
+          Почасовой снимок Capital Bikeshare (hour.csv). Логическая дата загрузки
+          и имя датасета задаются переменными dbt source_ingested_on, dataset_slug,
+          source_filename.
+        meta:
+          external_location: >-
+            read_csv_auto('s3://{{ var("raw_bucket", "raw") }}/{{ var("dataset_slug", "hour_data") }}/ingested_on={{ var("source_ingested_on", "2026-09-16") }}/{{ var("source_filename", "hour.csv") }}', header=true, hive_partitioning=false)
+        columns:
+          - name: instant
+            description: "Порядковый номер строки исходного файла."
+          - name: dteday
+            description: "Дата наблюдения (YYYY-MM-DD)."
+          - name: season
+            description: "Сезон: 1 зима, 2 весна, 3 лето, 4 осень."
+          - name: yr
+            description: "Год: 0 — 2011, 1 — 2012."
+          - name: mnth
+            description: "Месяц: 1..12."
+          - name: hr
+            description: "Час суток: 0..23."
+          - name: holiday
+            description: "Признак праздничного дня: 0/1."
+          - name: weekday
+            description: "День недели: 0 — воскресенье, ..., 6 — суббота."
+          - name: workingday
+            description: "Признак рабочего дня: 0/1."
+          - name: weathersit
+            description: "Тип погоды: 1 ясно, 2 туман/облачно, 3 лёгкий дождь/снег, 4 сильный дождь/снег/туман."
+          - name: temp
+            description: "Нормированная температура (относительные единицы)."
+          - name: atemp
+            description: "Нормированная ощущаемая температура (относительные единицы)."
+          - name: hum
+            description: "Нормированная влажность (относительные единицы)."
+          - name: windspeed
+            description: "Нормированная скорость ветра (относительные единицы)."
+          - name: casual
+            description: "Число аренд незарегистрированными пользователями."
+          - name: registered
+            description: "Число аренд зарегистрированными пользователями."
+          - name: cnt
+            description: "Общее число аренд за час."
