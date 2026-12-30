@@ -11,6 +11,14 @@ seed-paths: ["seeds"]
 macro-paths: ["macros"]
 clean-targets: ["target", "dbt_packages", "logs"]
 
+vars:
+  dataset_slug: "hour_data"
+  source_ingested_on: "2026-09-16"
+  source_filename: "hour.csv"
+  raw_bucket: "raw"
+  staging_bucket: "staging"
+  mart_bucket: "mart"
+
 # В :memory:-режиме dbt заново регистрирует внешние upstream-модели как views.
 on-run-start:
   - "{{ register_upstream_external_models() }}"

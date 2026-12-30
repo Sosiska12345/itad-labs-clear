@@ -1,5 +1,4 @@
 .env
-dbt/profiles.yml
 .idea/
 .venv/
 __pycache__/
@@ -11,5 +10,6 @@ __pycache__/
 *.duckdb.wal
 dbt/target/
 dbt/logs/
+dbt/.user.yml
 *.log
 .DS_Store
